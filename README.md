@@ -2,6 +2,8 @@
 
 A friend of mine asked me way back to make a roman numeral clock that he could run on his desktop without being served anywhere. This ended up being a single index.html file that lived on his pc that he could just click and open. This was probably made in the early 2000s. After recently finding that file, this is a more modern, feature rich, and colorful version of that simple file. 
 
+See [romanclock](https://her0zer0.github.io/romanclock/) 
+
 ## What it is
 
 ### Horologium Romanum
