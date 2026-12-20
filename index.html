@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Horologium Romanum – Roman Numeral Clock</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="A Roman numeral clock with the Roman calendar (Kalends, Nones, Ides) and Roman hours that follow the sun.">
+  <meta name="theme-color" content="#ebe5d6" id="themeColor">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Roman Clock">
+  <link rel="preload" href="fonts/cinzel-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="marble" data-mode="modern">
+  <div class="texture" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-name">Horologium Romanum</span>
+      <span class="brand-sub">the Roman clock</span>
+    </div>
+    <nav class="tools" aria-label="Tools">
+      <button class="icon-btn" id="btnHelp" type="button" aria-label="How to read Roman numerals" title="How to read this">?</button>
+      <button class="icon-btn" id="btnFull" type="button" aria-label="Toggle fullscreen" title="Fullscreen" hidden>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      </button>
+      <button class="icon-btn" id="btnMenu" type="button" aria-label="Settings" aria-expanded="false" aria-controls="menu" title="Settings">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Settings -->
+  <div id="menu" class="menu" hidden>
+    <div class="menu-row">
+      <span class="menu-label">Hours</span>
+      <div class="seg" role="group" aria-label="Hour format">
+        <button type="button" data-h24="false">12-hour</button>
+        <button type="button" data-h24="true">24-hour</button>
+      </div>
+    </div>
+    <div class="menu-row">
+      <span class="menu-label">Theme</span>
+      <div class="seg seg-wrap" role="group" aria-label="Theme">
+        <button type="button" data-theme-pick="auto">Auto</button>
+        <button type="button" data-theme-pick="marble">Marble</button>
+        <button type="button" data-theme-pick="pompeii">Pompeii</button>
+        <button type="button" data-theme-pick="night">Night</button>
+      </div>
+      <p class="menu-note">Auto follows the sun: marble by day, Pompeian red at dawn and dusk, indigo at night.</p>
+    </div>
+    <div class="menu-row">
+      <span class="menu-label">Location <small>(for Roman hours)</small></span>
+      <select id="citySel" aria-label="City"></select>
+      <button type="button" id="btnGeo" class="wide-btn">Use my location</button>
+      <p class="menu-note" id="locNote"></p>
+    </div>
+    <div class="menu-row" id="wakeRow" hidden>
+      <label class="check"><input type="checkbox" id="wakeChk"> Keep the screen awake</label>
+    </div>
+    <div class="menu-row" id="installRow" hidden>
+      <button type="button" id="btnInstall" class="wide-btn">Install as an app</button>
+    </div>
+  </div>
+
+  <main>
+    <div class="modes" role="group" aria-label="Clock mode">
+      <button type="button" data-mode-pick="modern" aria-pressed="true">Modern hours</button>
+      <button type="button" data-mode-pick="roman" aria-pressed="false">Roman hours</button>
+    </div>
+
+    <!-- Modern hours: H : M : S -->
+    <section id="modern" class="face" aria-label="Time in Roman numerals">
+      <div class="readout">
+        <div class="col"><button type="button" class="num slot s-hr" id="hr">&nbsp;</button><span class="cap">horae</span></div>
+        <span class="colon" aria-hidden="true">:</span>
+        <div class="col"><button type="button" class="num slot s-ms" id="mm">&nbsp;</button><span class="cap">minutae</span></div>
+        <span class="colon" aria-hidden="true">:</span>
+        <div class="col"><button type="button" class="num slot s-ms" id="ss">&nbsp;</button><span class="cap">secundae</span></div>
+      </div>
+      <div class="meridiem" id="ampm" aria-hidden="true">&nbsp;</div>
+    </section>
+
+    <!-- Roman hours: sun arc + hora : pars -->
+    <section id="roman" class="face" aria-label="Roman hours" hidden>
+      <svg id="arc" viewBox="0 0 400 236" role="img" aria-label="Sun path with the twelve Roman hours"></svg>
+      <div class="readout readout-roman">
+        <div class="col"><button type="button" class="num slot s-hr" id="rHora">&nbsp;</button><span class="cap">hora</span></div>
+        <span class="colon" aria-hidden="true">:</span>
+        <div class="col"><button type="button" class="num slot s-hr" id="rPars">&nbsp;</button><span class="cap">pars</span></div>
+      </div>
+      <p class="hora-line" id="horaLine">&nbsp;</p>
+      <p class="hora-sub" id="horaSub">&nbsp;</p>
+    </section>
+
+    <section class="dateblock" aria-label="Roman date">
+      <div class="dies" id="dies">&nbsp;</div>
+      <div class="rdate" id="rdate">&nbsp;</div>
+      <div class="rplain" id="rplain">&nbsp;</div>
+      <div class="auc" id="auc">&nbsp;</div>
+    </section>
+
+    <p class="hint">Tap any numeral to see what it means.</p>
+  </main>
+
+  <div id="pop" class="pop" role="status" hidden></div>
+
+  <!-- Help / reference -->
+  <dialog id="help" aria-labelledby="helpTitle">
+    <form method="dialog" class="help-close"><button type="submit" class="icon-btn" aria-label="Close">&times;</button></form>
+    <h2 id="helpTitle">How to read this clock</h2>
+
+    <p class="live">Right now: <strong id="liveRoman"></strong> <span class="eq">=</span> <strong id="liveArabic"></strong></p>
+
+    <h3>The seven symbols</h3>
+    <table class="sym">
+      <thead><tr><th>Symbol</th><th>I</th><th>V</th><th>X</th><th>L</th><th>C</th><th>D</th><th>M</th></tr></thead>
+      <tbody><tr><th>Value</th><td>1</td><td>5</td><td>10</td><td>50</td><td>100</td><td>500</td><td>1000</td></tr></tbody>
+    </table>
+    <p>This clock only needs I, V, X and L (up to 59 for minutes and seconds), plus C, D and M for the year.</p>
+
+    <h3>The rules</h3>
+    <ul>
+      <li><b>Add</b> when a symbol is the same or smaller than the one before it: <span class="ex">VIII</span> = 5 + 1 + 1 + 1 = 8, <span class="ex">XXVII</span> = 10 + 10 + 5 + 1 + 1 = 27.</li>
+      <li><b>Subtract</b> when a smaller symbol comes right before a larger one: <span class="ex">IV</span> = 5 − 1 = 4, <span class="ex">IX</span> = 10 − 1 = 9, <span class="ex">XL</span> = 50 − 10 = 40.</li>
+      <li>Never more than three of the same symbol in a row. That's why 4 is <span class="ex">IV</span>, not IIII.</li>
+      <li>Only I, X and C can be placed before a larger symbol to subtract.</li>
+    </ul>
+    <p>Examples: <span class="ex">XIV</span> = 14 · <span class="ex">XLIX</span> = 49 · <span class="ex">LIX</span> = 59 · <span class="ex">MMDCCLXXIX</span> = 2779</p>
+
+    <h3>Zero is N</h3>
+    <p>The Romans had no numeral for zero. Medieval scholars wrote <span class="ex">N</span> for <i>nulla</i> ("nothing"), so that's what the clock shows at the top of a minute.</p>
+
+    <h3>The date</h3>
+    <p>Romans didn't count days from the start of the month. They counted <i>backwards</i> to the next of three fixed days:</p>
+    <ul>
+      <li><b>Kalends</b> (<i>Kal.</i>): the 1st of every month.</li>
+      <li><b>Nones</b> (<i>Non.</i>): the 5th, or the 7th in March, May, July and October.</li>
+      <li><b>Ides</b> (<i>Id.</i>): the 13th, or the 15th in March, May, July and October.</li>
+    </ul>
+    <p><span class="ex">a.d. XIII Kal. Ian.</span> means <i>ante diem tertium decimum Kalendas Ianuarias</i>: "the 13th day before the Kalends of January", counting both the day itself and the Kalends. The day before a marker is <i>pridie</i> (<i>prid.</i>). The year is counted <i>ab urbe condita</i> (A.U.C.), from the founding of Rome in 753 BC: add 753 to our year.</p>
+
+    <h3>Roman hours</h3>
+    <p>The Romans split <b>daylight</b> into 12 hours and the <b>night</b> into 12 more. So an hour is shorter in winter days and longer in summer days, and the reverse at night. Hour I starts at sunrise, and the end of hour VI is midday (<i>meridies</i>, hence "a.m." and "p.m."). <i>Pars</i> is one sixtieth of a Roman hour. At night the Romans also kept four watches, <i>vigiliae</i>, of three hours each. Roman hours need your location to find sunrise and sunset.</p>
+
+    <h3>Install it</h3>
+    <p>In Chrome or Edge, use the install button in the settings menu. On iPhone or iPad, tap Share, then "Add to Home Screen".</p>
+  </dialog>
+
+  <script src="js/numerals.js"></script>
+  <script src="js/calendar.js"></script>
+  <script src="js/hours.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
